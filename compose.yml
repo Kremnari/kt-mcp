@@ -1,0 +1,41 @@
+# Default: the app alone, published on the host's loopback only. Point it at your own
+# MongoDB with MONGODB_URI, and put a reverse proxy or tunnel in front.
+#
+#   docker compose up -d                                   app only
+#   docker compose --profile mongo --profile tunnel up -d  app + bundled MongoDB + cloudflared
+#
+# Already running a reverse proxy in Docker? See compose.proxy.yml.
+services:
+  app:
+    build: .
+    image: kt-mcp
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0   # inside the container; the published port below stays on loopback
+      PORT: 3000
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    volumes:
+      # Only used when DOCS_ROOT=/docs is set in .env.
+      - ${DOCS_HOST_DIR:-./docs}:/docs
+
+  mongo:
+    profiles: [mongo]
+    image: mongo:8
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    # No published port: only the app reaches it, at mongodb://mongo:27017
+
+  cloudflared:
+    profiles: [tunnel]
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}   # set in .env
+    # In the Cloudflare dashboard, route your public hostname to http://app:3000.
+
+volumes:
+  mongo-data:

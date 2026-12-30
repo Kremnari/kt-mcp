@@ -1,0 +1,20 @@
+# Override for a host that already runs a reverse proxy in Docker (Nginx Proxy Manager,
+# Traefik, Caddy, ...). The app joins the proxy's network under the alias `kt-mcp` and
+# publishes no port on the host, so the proxy is the only way in.
+#
+#   docker compose -f compose.yml -f compose.proxy.yml up -d
+#
+# In the proxy, forward your public hostname to http://kt-mcp:3000. If MongoDB runs on the
+# host, set MONGODB_URI to the proxy network's gateway address and let mongod listen there.
+services:
+  app:
+    ports: !reset []
+    networks:
+      default: {}   # keeps the bundled `mongo` profile reachable
+      proxy:
+        aliases: [kt-mcp]
+
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:?set PROXY_NETWORK in .env to the reverse proxy's Docker network}

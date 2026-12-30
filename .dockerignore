@@ -1,0 +1,9 @@
+node_modules
+.env
+.git
+test
+docs
+*.md
+compose*.yml
+.claude
+*.local.*

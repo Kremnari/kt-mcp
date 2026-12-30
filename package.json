@@ -1,0 +1,28 @@
+{
+  "name": "kt-mcp",
+  "version": "0.1.0",
+  "description": "Self-hosted MCP server for projects, tasks and a versioned knowledge graph, with its own OAuth 2.1 layer and per-credential identity.",
+  "license": "MIT",
+  "main": "src/server.js",
+  "bin": {
+    "kt-mcp-credentials": "bin/credentials.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js",
+    "credentials": "node bin/credentials.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "private": true,
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "diff": "^9.0.0",
+    "dotenv": "^16.6.1",
+    "express": "^4.21.2",
+    "mongodb": "^6.12.0",
+    "web-push": "^3.6.7",
+    "zod": "^4.4.3"
+  }
+}
